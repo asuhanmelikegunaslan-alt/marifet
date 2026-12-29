@@ -31,6 +31,16 @@ const kapanis=(a,tel)=>{const I=window.ILETISIM,ark=n=>'tel:+9'+n.replace(/\D/g,
  return `<section class="kapanis son"><div>${bas(a)}<p class="kim"><b>Asuhan Melike Günaslan</b>MARİFET Projesi Mersin İl Koordinatörü</p><ul class="ilet">${I.telefon.map(t=>`<li>${IK.phone}<span>${bag(ark(t),t)}</span></li>`).join('')}<li>${IK['message-circle']}<span>${bag(wa,I.whatsapp)} (WhatsApp)</span></li><li>${IK.mail}<span>${bag('mailto:'+I.eposta,I.eposta)}</span></li></ul><p class="kim kurum"><b>Mersin İl MEM Din Öğretimi Şube Müdürlüğü</b>0324 329 14 81 (dâhili 211)<br>dinogretimi33@meb.gov.tr</p></div><div class="baglar">${tel?dug(I.grup,'WhatsApp grubuna katıl','turuncu')+L.map(l=>dug(l[1],l[0])).join(''):kare(I.grup,'WhatsApp grubuna katılın','grup')+`<div>${L.map(l=>kare(l[1],l[0])).join('')}</div>`}</div></section>`};
 const formEkrani=(a,adr)=>`<section class="kapanis formek"><div>${bas(a)}<ul class="onay">${a.veri.map(x=>`<li>${IK['circle-check']}${esc(x)}</li>`).join('')}</ul><p class="gelen"><b>0</b> form geldi</p></div><div class="baglar"><figure>${qr(adr+'#okul-formu')}<figcaption>Okul formunu açmak için okutun</figcaption></figure></div></section>`;
 
+/* YARIŞMA TABLOSU */
+const EXCEL='dosya/Proje_ve_Teknoloji_Yarismalari_2026_2027.xlsx';
+const tabloEkrani=(a,adr)=>`<section class="kapanis formek tabloek"><div>${bas(a)}<ol class="acil">${a.veri.map(r=>`<li><b>${esc(r[0])}</b><span>${esc(r[1])}<small>${esc(r[2])}</small></span></li>`).join('')}</ol></div><div class="baglar"><figure>${qr(adr+'#yarismalar')}<figcaption>Listeyi açın, Excel olarak indirin</figcaption></figure></div></section>`;
+const yarisDugme=`<a class="dugme" href="#yarismalar" target="_blank" rel="noopener">Yarışma listesini aç</a><a class="dugme ikinci" href="${EXCEL}" download>Excel tablosunu indir</a>`;
+const yarisKart=y=>`<article><p class="et">${esc(y.durum)}</p><h2>${esc(y.ad)}</h2><p class="tk">${esc(y.takvim)}</p><p>${esc(y.odak)}</p><p class="kr">${esc(y.kurum)} · ${esc(y.kitle)}</p></article>`;
+function yarismaSayfasi(kok){const Y=window.YARISMALAR,D=[...new Set(Y.map(y=>y.durum))],uy={ortaokul:y=>/ortaokul|okul/i.test(y.duzey.replace('Lise','')),lise:y=>/lise|okul \(/i.test(y.duzey)||/Özel Eğitim/.test(y.duzey)};
+ kok.innerHTML=`<div class="tel"><header class="tepe"><img src="img/logo-beyaz.png" alt="MARİFET"></header><main class="govde yaris"><h1>Proje ve yarışma rehberi</h1><p>2026–2027 için 50 program. Tarihler 30 Aralık 2026 itibarıyladır, başvurmadan önce düzenleyen kurumun sayfasını kontrol edin.</p><a class="dugme turuncu" href="${EXCEL}" download>Excel tablosunu indir</a><div class="suz"><label for="ys-a">Ara</label><input id="ys-a" type="search" placeholder="Örneğin robot, Erasmus, iklim" autocomplete="off"><label for="ys-k">Kademe</label><select id="ys-k"><option value="">Hepsi</option><option value="ortaokul">Ortaokul</option><option value="lise">Lise</option></select><label for="ys-d">Başvuru durumu</label><select id="ys-d"><option value="">Hepsi</option>${D.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><p class="say" role="status"></p><div class="yl"></div></main></div>`;
+ const $=i=>kok.querySelector(i),ciz=()=>{const a=$('#ys-a').value.trim().toLocaleLowerCase('tr'),k=$('#ys-k').value,du=$('#ys-d').value,R=Y.filter(y=>(!a||Object.values(y).join(' ').toLocaleLowerCase('tr').includes(a))&&(!k||uy[k](y))&&(!du||y.durum===du));$('.say').textContent=R.length+' program';$('.yl').innerHTML=R.map(yarisKart).join('')||'<p class="bos">Bu ölçütlere uyan program yok.</p>'};
+ kok.querySelector('.suz').addEventListener('input',ciz);ciz()}
+
 /* OKUL İLETİŞİM FORMU: anket yanıtlarından bağımsız, ayrı bir kimlikle kaydedilir */
 const OF=window.OKUL_FORMU,ALAN=OF.flatMap(g=>g.alan.map(a=>({k:a[0],ad:a[1],tur:a[2],grup:g.ad,zorunlu:!!g.zorunlu})));
 const telDuzelt=t=>{let r=String(t).replace(/\D/g,'');if(r.startsWith('0090'))r=r.slice(4);else if(r.startsWith('90')&&r.length===12)r=r.slice(2);if(r.startsWith('0'))r=r.slice(1);return /^[2-5]\d{9}$/.test(r)?`0${r.slice(0,3)} ${r.slice(3,6)} ${r.slice(6,8)} ${r.slice(8)}`:null};
@@ -126,7 +136,7 @@ function sunum(kok,dep){giris(kok,dep,'Projeksiyon ekranı',()=>{
   if(im!==son){son=im;sh.className='sahne t-'+a.tur;
    ic.innerHTML=a.tur==='lobi'?`<section class="lobi"><div><p class="ust">T.C. Millî Eğitim Bakanlığı Din Öğretimi Genel Müdürlüğü</p><h1>${esc(a.baslik)}</h1><p class="alt">İmam Hatip Okulları Teknoloji, Yapay Zekâ ve Üretim Ekosistemi Projesi</p><p class="kim"><b>Asuhan Melike Günaslan</b>MARİFET Projesi Mersin İl Koordinatörü</p><p class="yer">30 Aralık 2026, 13.30<br>Şehit Cennet Yiğit Kız Anadolu İmam Hatip Lisesi, Yenişehir</p></div><div class="kapi">${qr(adr)}<p><b>Kameranızı karekoda tutun</b>Üyelik gerekmez</p><p class="adres">${esc(adr.replace(/^https?:\/\//,''))}</p><p class="gelen"><b></b> kişi katıldı</p></div></section>`
    :a.tur==='sahil'?`<section class="slayt s-sahil">${bas(a)}<div class="panel"></div></section>`
-   :a.tur==='kapanis'?kapanis(a):a.tur==='form'?formEkrani(a,adr):a.tur==='soru'?soruEkrani(a,d):slayt(a)}
+   :a.tur==='kapanis'?kapanis(a):a.tur==='form'?formEkrani(a,adr):a.tur==='tablo'?tabloEkrani(a,adr):a.tur==='soru'?soruEkrani(a,d):slayt(a)}
   const N=o.kayit.size,p=ic.querySelector('.panel');
   if(a.tur==='lobi')ic.querySelector('.gelen b').textContent=N;
   if(a.tur==='sahil')p.innerHTML=sahil(o);
@@ -189,8 +199,9 @@ function telefon(kok,dep){
   if(!k)return kayit(d);
   if(a.tur==='soru')soru(a,d);
   else if(a.tur==='lobi'||a.tur==='sahil')g.innerHTML=`<section class="tbekle">${IK['circle-check']}<h1>Toplantıdasınız</h1><p>${esc(IL[k[1]])} ilçesinden katıldınız. Soru geldiğinde ekranınız kendiliğinden değişecek.</p></section>`;
+  else if(a.tur==='tablo')g.innerHTML=`<section>${bas(a)}<ol class="acil">${a.veri.map(r=>`<li><b>${esc(r[0])}</b><span>${esc(r[1])}<small>${esc(r[2])}</small></span></li>`).join('')}</ol>${yarisDugme}</section>`;
   else if(a.tur==='form')g.innerHTML=`<section>${bas(a)}<ul class="onay">${a.veri.map(x=>`<li>${IK['circle-check']}${esc(x)}</li>`).join('')}</ul>${formDugme()}</section>`;
-  else g.innerHTML=a.tur==='kapanis'?kapanis(a,true)+formDugme():slayt(a);
+  else g.innerHTML=a.tur==='kapanis'?kapanis(a,true)+yarisDugme+formDugme():slayt(a);
   basa()};
  dep.durumDinle(ciz)}
 
@@ -226,5 +237,5 @@ function kumanda(kok,dep){giris(kok,dep,'Kumanda',()=>{
   }catch(x){console.warn(x);ht.textContent=hataMetni(x)}});
  $('select').onchange=e=>K.git(+e.target.value).catch(x=>ht.textContent=hataMetni(x));
 })}
-window.MARIFET={sunum,telefon,kumanda,formSayfasi,liste,A,GR,IL};
+window.MARIFET={sunum,telefon,kumanda,formSayfasi,liste,yarismaSayfasi,A,GR,IL};
 }
