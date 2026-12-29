@@ -2,6 +2,11 @@
    tur: 'slayt' (yalnızca anlatım) veya 'soru' (telefondan yanıt). q: sorunun kısa kodu, değiştirmeyin. */
 window.ILCELER = ['Anamur','Bozyazı','Aydıncık','Gülnar','Mut','Silifke','Erdemli','Mezitli','Yenişehir','Toroslar','Akdeniz','Çamlıyayla','Tarsus']; // batıdan doğuya
 window.GOREVLER = ['Okul müdürü','Müdür yardımcısı','Proje danışman öğretmeni','Öğretmen','Diğer'];
+/* Kapanış ekranındaki iletişim bilgileri ve karekodlar */
+window.ILETISIM = {
+ telefon:['0552 134 81 00'], whatsapp:'0501 334 42 00', eposta:'asuhanmelikegunaslan@gmail.com',
+ grup:'https://chat.whatsapp.com/LUCf06MdJFj3o8bgMXdmiH'
+};
 /* Okul formunun alanları: [kısa ad, etiket, tür] */
 window.OKUL_FORMU = [
  {ad:'',zorunlu:true,alan:[['okul','Okul adı','okul']]},
@@ -79,5 +84,5 @@ window.ADIMLAR = [
 {ad:'Değerlendirme',tur:'soru',bicim:'puan',q:'s12',bolum:'Değerlendirme',baslik:'Bugünkü toplantı size ne kadar yararlı oldu?',uc:['Az yararlı','Çok yararlı'],
  not:'İsterseniz sonucu göstermeden geçebilirsiniz, veriler raporda yer alır.'},
 {ad:'Kapanış',tur:'kapanis',bolum:'Teşekkürler',baslik:'Sorularınızı alalım',
- not:'"Katılımınız için teşekkür ederim."\n\nToplantı bitince aşağıdaki "Raporu indir" düğmesiyle bütün yanıtları Excel\'de açılan bir dosya olarak alın.\n\nBütçe ve malzeme sorularında kesin söz vermeyin.'}
+ not:'"Katılımınız için teşekkür ederim. Büyük karekodu okutup WhatsApp grubumuza katılın, duyuruları oradan paylaşacağım."\n\nToplantı bitince aşağıdaki "Raporu indir" düğmesiyle bütün yanıtları Excel\'de açılan bir dosya olarak alın.\n\nBütçe ve malzeme sorularında kesin söz vermeyin.'}
 ];
