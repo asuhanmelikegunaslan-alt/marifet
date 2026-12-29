@@ -5,11 +5,14 @@ class CanliDepo{
   constructor(ayar){
     this.tur='canli';firebase.initializeApp(ayar);this.db=firebase.firestore();
     this.kod='';this.d=null;this.hazir=false;this.dinleyen=new Set();
+    this.baglan();
+  }
+  baglan(){
     this.db.doc('canli/durum').onSnapshot({includeMetadataChanges:true},s=>{
       this.cevrim=!s.metadata.fromCache;
       if(s.exists||!s.metadata.fromCache){this.d={...BOS,...(s.data()||{})};this.hazir=true}
       this.yay();
-    },e=>{console.warn('durum',e.code);this.cevrim=false;this.yay()});
+    },e=>{console.warn('durum',e.code);this.cevrim=false;this.yay();setTimeout(()=>this.baglan(),3000)});
   }
   yay(){this.dinleyen.forEach(f=>f(this.d,this.cevrim))}
   durumDinle(f){this.dinleyen.add(f);if(this.d||this.cevrim===false)f(this.d,this.cevrim)}
@@ -21,7 +24,7 @@ class CanliDepo{
     return b.commit();
   }
   yaz(sid,soru,uid,v){return this.db.doc(`oturum/${sid}/${soru}/${uid}`).set({v,t:firebase.firestore.FieldValue.serverTimestamp()})}
-  dinle(sid,soru,f){return this.db.collection(`oturum/${sid}/${soru}`).onSnapshot(s=>f(new Map(s.docs.map(d=>[d.id,{v:d.data().v,t:d.data({serverTimestamps:'estimate'}).t?.toMillis()||0}]))),e=>console.warn('dinle',e.code))}
+  dinle(sid,soru,f){let bitti=false,kes=()=>{};const kur=()=>{if(!bitti)kes=this.db.collection(`oturum/${sid}/${soru}`).onSnapshot(s=>f(new Map(s.docs.map(d=>[d.id,{v:d.data().v,t:d.data({serverTimestamps:'estimate'}).t?.toMillis()||0}]))),e=>{console.warn('dinle',e.code);setTimeout(kur,3000)})};kur();return()=>{bitti=true;kes()}}
   formYaz(id,v){return this.db.doc('iletisim/'+id).set({...v,t:firebase.firestore.FieldValue.serverTimestamp()})}
   async kimlik(){
     if(!firebase.auth)await new Promise((tamam,hata)=>{const s=document.createElement('script');s.src='kitaplik/firebase-auth-compat.js';s.onload=tamam;s.onerror=()=>hata(new Error('auth'));document.head.append(s)});
