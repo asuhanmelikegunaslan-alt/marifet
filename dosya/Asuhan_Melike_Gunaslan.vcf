@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N;CHARSET=UTF-8:Günaslan;Asuhan Melike;;;
+FN;CHARSET=UTF-8:Asuhan Melike Günaslan
+ORG;CHARSET=UTF-8:Anamur Şehit Yüksel Alçın Anadolu İmam Hatip Lisesi
+TITLE;CHARSET=UTF-8:MARİFET Projesi Mersin İl Koordinatörü\, Bilişim Teknolojileri Öğretmeni
+TEL;TYPE=CELL:+905521348100
+item1.TEL;TYPE=CELL:+905013344200
+item1.X-ABLabel:WhatsApp
+EMAIL;TYPE=INTERNET:asuhanmelikegunaslan@gmail.com
+ADR;TYPE=WORK;CHARSET=UTF-8:;;;Anamur;Mersin;;Türkiye
+URL:https://asuhanmelikegunaslan-alt.github.io/marifet/#kartvizit
+END:VCARD

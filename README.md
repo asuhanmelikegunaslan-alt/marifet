@@ -7,6 +7,7 @@ MARİFET Projesi Mersin İli Tanıtım Toplantısı için etkileşimli sunum ara
 - `/#kumanda` sunucu kumandası (sunucu kodu ister)
 - `/#okul-formu` okul iletişim formu
 - `/#yarismalar` proje ve yarışma listesi, Excel olarak indirilebilir
+- `/#kartvizit` il koordinatörünün dijital kartviziti
 - `/#iletisim` okul iletişim listesi (il koordinatörünün e-posta ve parolasını ister)
 
 Metinler ve sorular `icerik.js` dosyasındadır. Bu depoda sunucu kodu, parola ya da toplanan veri bulunmaz.
