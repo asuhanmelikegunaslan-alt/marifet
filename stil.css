@@ -132,3 +132,4 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[h
 .tel .acil{margin-bottom:22px;gap:12px;font-weight:500}.tel .dugme+.dugme{margin-top:10px}
 .yaris h1+p{margin:8px 0 18px}.suz{margin:22px 0 4px}.yaris .say{font-weight:600;color:var(--su);margin-bottom:4px}.yl article{border-top:2px solid var(--cizgi);padding:14px 0}.yl h2{font-size:18px;line-height:1.3;color:var(--lac);margin:3px 0}.et{font-size:14px;font-weight:600;color:var(--su)}.tk{font-weight:600}.kr{font-size:14px;margin-top:4px}
 .sahne .tabloek .bas h1{font-size:2.7em}.sahne .tabloek .bas{margin-bottom:1.2em}.sahne .acil{font-size:1.4em;gap:.55em}.sahne .acil li{grid-template-columns:5.6em 1fr}.sahne .acil small{font-size:.72em}
+.ikili{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}.tel .ikili .dugme+.dugme{margin-top:0}
