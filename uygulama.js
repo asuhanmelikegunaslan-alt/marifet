@@ -12,6 +12,7 @@ const qr=t=>{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCoun
 /* Anlatım ekranları: aynı şablon projeksiyonda ve telefonda kullanılır */
 const SAB={
  nedir:v=>`<div class="g3">${v.map(r=>`<article class="kart"><h3 class="dev">${esc(r[0])}</h3><b>${esc(r[1])}</b><p>${esc(r[2])}</p></article>`).join('')}</div><div class="serit"><span>${IK['brain-circuit']}Yapay zekâ</span><span>${IK['clipboard-list']}Proje</span><span>${IK.rocket}Girişimcilik</span></div>`,
+ projeler:v=>`<div class="projeler">${v.map(g=>`<section><h2>${esc(g[0])}</h2><ul>${g[1].map(r=>`<li${r[1]==='MARİFET'?' class="biz"':''}>${ik(r[0])}<div><b>${esc(r[1])}</b>${r[2]?`<span>${esc(r[2])}</span>`:''}</div></li>`).join('')}</ul></section>`).join('')}</div>`,
  kartlar:v=>`<div class="g3">${v.map(r=>`<article class="kart yat">${ik(r[0])}<div><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p></div></article>`).join('')}</div>`,
  dortlu:v=>`<div class="g2">${v.map(r=>`<article class="kart yat">${ik(r[0])}<div><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p></div></article>`).join('')}</div>`,
  yol:v=>`<ol class="yol">${v.map((r,i)=>`<li><i>${i+1}</i><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p></li>`).join('')}</ol>`,
