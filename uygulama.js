@@ -97,15 +97,19 @@ const csvIndir=(ad,S)=>{const hc=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x
 const temiz=w=>String(w).trim().replace(/\s+/g,' ').toLocaleLowerCase('tr');
 const ozetle=(a,m,d)=>{const v=[...m.entries()];
  if(a.bicim==='tek'||a.bicim==='cok'){const s=a.secenek.map(()=>0);v.forEach(([,r])=>[].concat(r.v).forEach(x=>{if(s[x]!=null)s[x]++}));return{top:v.length,s}}
+ /* çift: her proje için bir rakam. 0 yok, 1 başvurdu, 2 yer aldı, 3 ikisi de */
+ if(a.bicim==='cift'){const s=a.secenek.map(()=>0),y=a.secenek.map(()=>0);let hic=0;v.forEach(([,r])=>{const t=String(r.v);if(!/[123]/.test(t))hic++;s.forEach((_,i)=>{const n=+t[i]||0;if(n&1)s[i]++;if(n&2)y[i]++})});return{top:v.length,s,y,hic}}
  if(a.bicim==='puan'){const s=[0,0,0,0,0];v.forEach(([,r])=>{if(s[r.v-1]!=null)s[r.v-1]++});const t=s.reduce((x,y)=>x+y,0);return{top:t,s,ort:t?s.reduce((x,y,i)=>x+y*(i+1),0)/t:0}}
  if(a.bicim==='kelime'){const s=new Map(),g=(d.gizli||{})[a.q]||[];v.forEach(([,r])=>new Set([].concat(r.v).map(temiz).filter(Boolean)).forEach(w=>s.set(w,(s.get(w)||0)+1)));return{top:v.length,k:[...s].filter(([w])=>!g.includes(w)).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')).slice(0,36).map(([w,n])=>({w,n}))}}
  const on=(d.onay||{})[a.q]||[];return{top:v.length,m:on.filter(u=>m.has(u)).map(u=>String(m.get(u).v)).slice(-9)}};
 const cubuk=(a,o,sec)=>{const mx=Math.max(1,...o.s),cok=a.secenek.length>4;return `<ol class="cubuk ${cok?'sik':''}">${a.secenek.map((s,i)=>`<li class="${a.dogru===i?'dogru':a.dogru!=null?'diger':''} ${[].concat(sec??[]).includes(i)?'benim':''}"><span class="h">${HARF[i]}</span><div><span class="m">${esc(s)}${a.dogru===i?' '+IK['circle-check']:''}</span><i><u style="--w:${o.s[i]/mx}"></u></i></div><b>%${o.top?Math.round(o.s[i]/o.top*100):0}<small>${o.s[i]} kişi</small></b></li>`).join('')}</ol>${a.aciklama?`<p class="aciklama">${esc(a.aciklama)}</p>`:''}`};
 const puanlar=(a,o)=>{const mx=Math.max(1,...o.s);return `<div class="puan"><p class="ort"><b>${o.ort.toFixed(1).replace('.',',')}</b>ortalama</p><ol>${o.s.map((n,i)=>`<li><b>${n}</b><u style="--h:${n/mx}"></u><span>${i+1}</span></li>`).join('')}</ol></div><p class="uclar"><span>1 ${esc(a.uc[0])}</span><span>5 ${esc(a.uc[1])}</span></p>`};
+const ciftli=(a,o)=>{const mx=Math.max(1,...o.s,...o.y);return `<table class="cift-s"><thead><tr><td></td><th scope="col">Başvurdu</th><th scope="col">Yer aldı</th></tr></thead><tbody>${a.secenek.map((s,i)=>`<tr><th scope="row">${esc(s)}</th>${[o.s[i],o.y[i]].map(n=>`<td><div><i><u style="--w:${n/mx}"></u></i><b>${n}</b></div></td>`).join('')}</tr>`).join('')}</tbody></table>${o.hic?`<p class="hic">Henüz hiçbirine katılmayan: <b>${o.hic} kişi</b></p>`:''}`};
+const ciftMetin=(a,v)=>{const t=String(v),l=a.secenek.map((s,i)=>[s,['','başvurdum','yer aldım','başvurdum, yer aldım'][+t[i]||0]]).filter(x=>x[1]);return l.length?l.map(x=>x[0]+': '+x[1]).join('\n'):'Henüz hiçbiri'};
 const hash=s=>[...s].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
 const bulut=o=>{if(!o.k.length)return '<p class="bos">Kelimeler burada belirecek.</p>';const mx=o.k[0].n;return `<div class="bulut">${[...o.k].sort((x,y)=>hash(x.w)-hash(y.w)).map(k=>`<span class="c${hash(k.w)%4}" style="--s:${mx>1?(k.n-1)/(mx-1):.35}">${esc(k.w)}</span>`).join('')}</div>`};
 const duvar=o=>o.m.length?`<div class="duvar">${o.m.map(t=>`<blockquote>${esc(t)}</blockquote>`).join('')}</div>`:'<p class="bos">Seçilen görüşler burada görünecek.</p>';
-const sonuc=(a,o,sec)=>a.bicim==='puan'?puanlar(a,o):a.bicim==='kelime'?bulut(o):a.bicim==='acik'?duvar(o):cubuk(a,o,sec);
+const sonuc=(a,o,sec)=>a.bicim==='puan'?puanlar(a,o):a.bicim==='kelime'?bulut(o):a.bicim==='acik'?duvar(o):a.bicim==='cift'?ciftli(a,o):cubuk(a,o,sec);
 
 /* Ortak: adım değiştirme */
 const komut=dep=>({
@@ -151,7 +155,7 @@ function sunum(kok,dep){giris(kok,dep,'Projeksiyon ekranı',()=>{
   if(a.tur==='soru'){const oz=ozetle(a,o.yanit,d);const canli=a.bicim==='kelime'||a.bicim==='acik';
    sh.classList.toggle('goster',d.sonuc);
    if(d.sonuc||canli){const h=sonuc(a,oz);if(p.dataset.h!==h){p.innerHTML=h;p.dataset.h=h}}
-   else{const h=a.bicim==='puan'?`<ol class="skala">${[1,2,3,4,5].map(n=>`<li>${n}</li>`).join('')}</ol><p class="uclar"><span>1 ${esc(a.uc[0])}</span><span>5 ${esc(a.uc[1])}</span></p>`:`<ol class="secenek ${a.secenek.length>4?'sik':''}">${a.secenek.map((s,i)=>`<li><span class="h">${HARF[i]}</span>${esc(s)}</li>`).join('')}</ol>`;if(p.dataset.h!==h){p.innerHTML=h;p.dataset.h=h}}
+   else{const h=a.bicim==='puan'?`<ol class="skala">${[1,2,3,4,5].map(n=>`<li>${n}</li>`).join('')}</ol><p class="uclar"><span>1 ${esc(a.uc[0])}</span><span>5 ${esc(a.uc[1])}</span></p>`:a.bicim==='cift'?`<ul class="secenek ciftli">${a.secenek.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:`<ol class="secenek ${a.secenek.length>4?'sik':''}">${a.secenek.map((s,i)=>`<li><span class="h">${HARF[i]}</span>${esc(s)}</li>`).join('')}</ol>`;if(p.dataset.h!==h){p.innerHTML=h;p.dataset.h=h}}
    ic.querySelector('.sayac b').textContent=o.yanit.size;ic.querySelector('.sayac span').textContent=d.acik?'yanıt geldi':'yanıt, oylama kapalı'}
   $('.kisi').textContent=N?N+' katılımcı':'';$('.no').textContent=(d.i+1)+' / '+A.length;
   const g=$('[data-k=goster]'),c=$('[data-k=ac]');g.hidden=!(a.q&&!['kelime','acik'].includes(a.bicim));c.hidden=!a.q;g.textContent=d.sonuc?'Sonucu gizle':a.dogru!=null?'Cevabı göster':'Sonucu göster';c.textContent=d.acik?'Oylamayı kapat':'Oylamayı aç'};
@@ -181,22 +185,24 @@ function telefon(kok,dep){
  const soru=(a,d)=>{const ben=oku(d,a.q);
   if(d.sonuc&&d.ozet){const dg=a.dogru!=null&&ben!=null?(ben===a.dogru?'<p class="karar iyi">Doğru bildiniz</p>':'<p class="karar">Bu kez olmadı</p>'):'';g.innerHTML=`<section class="tsoru">${bas(a)}${dg}<div class="panel">${sonuc(a,d.ozet,ben)}</div></section>`;return}
   if(!d.acik){g.innerHTML=`<section class="tsoru">${bas(a)}<p class="durum">${ben!=null?'Yanıtınız alındı. ':''}Oylama kapandı, sonuç ekranda.</p></section>`;return}
-  const form=()=>{const b=a.bicim;
+  const form=()=>{const b=a.bicim,ben=oku(d,a.q);
    const alan=b==='tek'||b==='cok'?`<fieldset><legend class="gizli">Seçenekler</legend>${a.secenek.map((s,i)=>`<label class="sec"><input type="${b==='tek'?'radio':'checkbox'}" name="v" value="${i}" ${[].concat(ben??[]).includes(i)?'checked':''}><span><b>${HARF[i]}</b>${esc(s)}</span></label>`).join('')}</fieldset>`
+    :b==='cift'?`<div class="cift">${a.secenek.map((s,i)=>{const n=+String(ben??'')[i]||0;return `<fieldset><legend>${esc(s)}</legend>${[[1,'Başvurdum'],[2,'Yer aldım']].map(([k,m])=>`<label class="sec"><input type="checkbox" name="p${i}" value="${k}" ${n&k?'checked':''}><span>${m}</span></label>`).join('')}</fieldset>`}).join('')}</div>`
     :b==='puan'?`<fieldset class="yildiz"><legend class="gizli">1 ile 5 arasında puan</legend>${[1,2,3,4,5].map(n=>`<label class="sec"><input type="radio" name="v" value="${n}" ${ben===n?'checked':''}><span>${n}</span></label>`).join('')}</fieldset><p class="uclar"><span>${esc(a.uc[0])}</span><span>${esc(a.uc[1])}</span></p>`
     :b==='kelime'?`<label for="w1">Birinci kelime</label><input id="w1" name="w" maxlength="24" autocomplete="off" value="${esc(ben?.[0]||'')}"><label for="w2">İkinci kelime (isteğe bağlı)</label><input id="w2" name="w" maxlength="24" autocomplete="off" value="${esc(ben?.[1]||'')}">`
     :`<label for="mt">Yanıtınız</label><textarea id="mt" name="v" rows="4" maxlength="140">${esc(ben||'')}</textarea><p class="kalan">En fazla 140 karakter. Görüşler ekrana onaydan sonra çıkar.</p>`;
-   g.innerHTML=`<form class="tsoru">${bas(a)}${alan}<button class="dugme">${ben!=null?'Yanıtımı güncelle':'Gönder'}</button><p class="hata" role="alert"></p></form>`;
+   g.innerHTML=`<form class="tsoru">${bas(a)}${alan}${b==='cift'?'<div class="yapis">':''}<button class="dugme">${ben!=null?'Yanıtımı güncelle':'Gönder'}</button>${b==='cift'?'<button class="dugme ikinci" value="hic">Henüz hiçbiri</button>':''}<p class="hata" role="alert"></p>${b==='cift'?'</div>':''}</form>`;
    const f=g.querySelector('form'),h=f.querySelector('.hata');
    if(b==='cok')f.onchange=()=>{const n=f.querySelectorAll('[name=v]:checked').length;f.querySelectorAll('[name=v]:not(:checked)').forEach(x=>x.disabled=n>=a.enfazla)};f.onchange?.();
    f.onsubmit=e=>{e.preventDefault();let v;
     if(b==='tek'||b==='puan'){const s=f.querySelector('[name=v]:checked');v=s?+s.value:null}
     else if(b==='cok'){v=[...f.querySelectorAll('[name=v]:checked')].map(x=>+x.value);if(!v.length)v=null}
+    else if(b==='cift'){const hic=e.submitter?.value==='hic';v=a.secenek.map((_,i)=>hic?0:[...f.querySelectorAll(`[name=p${i}]:checked`)].reduce((t,x)=>t+ +x.value,0)).join('');if(!hic&&!/[123]/.test(v))v=null}
     else if(b==='kelime'){v=[...f.querySelectorAll('[name=w]')].map(x=>x.value.trim()).filter(Boolean);if(!v.length)v=null}
     else v=f.querySelector('textarea').value.trim()||null;
-    if(v==null){h.textContent=b==='kelime'||b==='acik'?'Önce yanıtınızı yazın.':'Önce bir seçenek işaretleyin.';return}
-    gonder(f.querySelector('button'),h,d,a.q,v,()=>{if(dep.d.q===a.q)alindi()})}};
-  const alindi=()=>{const v=oku(d,a.q),t=a.bicim==='tek'||a.bicim==='cok'?[].concat(v).map(i=>a.secenek[i]).join(', '):[].concat(v).join(', ');g.innerHTML=`<section class="tsoru">${bas(a)}<div class="alindi">${IK['circle-check']}<b>Yanıtınız alındı</b><p>${esc(t)}</p></div><button class="dugme ikinci">Yanıtımı değiştir</button></section>`;g.querySelector('button').onclick=form};
+    if(v==null){h.textContent=b==='kelime'||b==='acik'?'Önce yanıtınızı yazın.':b==='cift'?'Bir proje işaretleyin ya da "Henüz hiçbiri"ne basın.':'Önce bir seçenek işaretleyin.';return}
+    gonder(e.submitter||f.querySelector('button'),h,d,a.q,v,()=>{if(dep.d.q===a.q)alindi()})}};
+  const alindi=()=>{const v=oku(d,a.q),t=a.bicim==='cift'?ciftMetin(a,v):a.bicim==='tek'||a.bicim==='cok'?[].concat(v).map(i=>a.secenek[i]).join(', '):[].concat(v).join(', ');g.innerHTML=`<section class="tsoru">${bas(a)}<div class="alindi">${IK['circle-check']}<b>Yanıtınız alındı</b><p>${esc(t)}</p></div><button class="dugme ikinci">Yanıtımı değiştir</button></section>`;g.querySelector('button').onclick=form};
   ben!=null?alindi():form()};
  const ciz=(d,cev)=>{bag.className='bag '+(cev?'':'yok');bag.textContent=cev?'':'Yeniden bağlanıyor…';
   if(!d||formda)return;const a=A[d.i]||A[0];
@@ -223,12 +229,13 @@ function kumanda(kok,dep){giris(kok,dep,'Kumanda',()=>{
   const G=$('.gelenler');let h='';
   if(a.bicim==='acik'){const on=d.onay?.[a.q]||[];h='<h2>Gelen görüşler</h2>'+([...iz.yanit].sort((x,y)=>y[1].t-x[1].t).map(([u,r])=>`<button class="gorus ${on.includes(u)?'secili':''}" data-u="${esc(u)}" aria-pressed="${on.includes(u)}"><span>${esc(r.v)}</span><b>${on.includes(u)?'Ekranda, kaldır':'Ekrana al'}</b></button>`).join('')||'<p>Henüz görüş gelmedi.</p>')}
   else if(a.bicim==='kelime'){const gi=d.gizli?.[a.q]||[],o=ozetle(a,iz.yanit,{gizli:{}});h='<h2>Kelimeler: gizlemek için dokunun</h2><div class="kel">'+(o.k.map(k=>`<button data-w="${esc(k.w)}" class="${gi.includes(k.w)?'kapali':''}" aria-pressed="${gi.includes(k.w)}">${esc(k.w)} ${k.n}</button>`).join('')||'<p>Henüz kelime gelmedi.</p>')+'</div>'}
+  else if(a.bicim==='cift'){const o=ozetle(a,iz.yanit,d);h='<h2>Anlık durum (başvurdu / yer aldı)</h2><ul class="anlik">'+a.secenek.map((s,i)=>`<li><span>${esc(s)}</span><b>${o.s[i]} / ${o.y[i]}</b></li>`).join('')+`<li><span>Henüz hiçbiri</span><b>${o.hic}</b></li></ul>`}
   else if(a.q){const o=ozetle(a,iz.yanit,d);h='<h2>Anlık durum (yalnızca siz görürsünüz)</h2><ul class="anlik">'+o.s.map((n,i)=>`<li><span>${a.bicim==='puan'?i+1:HARF[i]+'. '+esc(a.secenek[i])}</span><b>${n}</b></li>`).join('')+'</ul>'}
   if(G.dataset.h!==h){G.innerHTML=h;G.dataset.h=h}};
  iz=izle(dep,()=>{if(iz)ciz();else queueMicrotask(ciz)});
  const rapor=async b=>{b.disabled=true;b.textContent='Hazırlanıyor…';const d=dep.d,S=[['Soru','Görev','İlçe','Yanıt']];
   try{const k=await dep.hepsi(d.sid,'kayit');k.forEach(r=>S.push(['Katılım',GR[r.v[0]],IL[r.v[1]],'Katıldı']));
-   for(const a of A.filter(a=>a.q))(await dep.hepsi(d.sid,a.q)).forEach((r,u)=>{const p=k.get(u);[].concat(r.v).forEach(v=>S.push([a.baslik,p?GR[p.v[0]]:'',p?IL[p.v[1]]:'',a.secenek?a.secenek[v]:v]))});
+   for(const a of A.filter(a=>a.q))(await dep.hepsi(d.sid,a.q)).forEach((r,u)=>{const p=k.get(u);(a.bicim==='cift'?ciftMetin(a,r.v).split('\n'):[].concat(r.v)).forEach(v=>S.push([a.baslik,p?GR[p.v[0]]:'',p?IL[p.v[1]]:'',a.secenek&&a.bicim!=='cift'?a.secenek[v]:v]))});
    csvIndir('MARIFET-Mersin-toplanti-raporu.csv',S)}catch(e){ht.textContent=hataMetni(e)}
   b.disabled=false;b.textContent='Raporu indir'};
  const degis=(m,q,x)=>{const o={...(m||{})},l=o[q]||[];o[q]=l.includes(x)?l.filter(y=>y!==x):[...l,x];return o};
